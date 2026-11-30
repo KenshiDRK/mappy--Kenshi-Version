@@ -268,7 +268,7 @@ public class MemoryReader {
    }*/
 
    private static bool GetModuleInfo(uint PID, string ModuleName, out MODULEINFO ModuleInfo) {
-      ModuleInfo = default;
+      ModuleInfo = default(MODULEINFO);
       IntPtr m_hpid = IntPtr.Zero;
       try {
          m_hpid = OpenProcess(ProcessAccess.PROCESS_VM_READ | ProcessAccess.PROCESS_QUERY_INFORMATION, 1, PID);

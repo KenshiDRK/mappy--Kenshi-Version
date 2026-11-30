@@ -49,6 +49,7 @@ namespace mappy
         private IntPtr pSpawnEnd;
         private IntPtr pMyID;
         private IntPtr pMyTarget;
+        private IntPtr ppMyTargetSig; //location of the target table pointer; the table itself is only allocated once a character is in game
         private IntPtr pZoneID;
         private IntPtr pInstanceID;
         private IntPtr pZoneShortNames;
@@ -234,6 +235,7 @@ namespace mappy
                 pZoneShortNames = IntPtr.Zero;
                 pInstanceID = IntPtr.Zero;
 
+                ppMyTargetSig = ppMyTarget;
                 if (ppMyTarget != IntPtr.Zero)
                     pMyTarget = (IntPtr)reader.ReadStruct<Int32>(ppMyTarget);
                 if (ppZoneShortNames != IntPtr.Zero)
@@ -256,13 +258,13 @@ namespace mappy
 #endif
 
                 if (pSpawnStart == IntPtr.Zero || pSpawnEnd == IntPtr.Zero || pMyID == IntPtr.Zero ||
-                   pZoneID == IntPtr.Zero || pMyTarget == IntPtr.Zero || pZoneShortNames == IntPtr.Zero || pInstanceID == IntPtr.Zero)
+                   pZoneID == IntPtr.Zero || ppMyTarget == IntPtr.Zero || pZoneShortNames == IntPtr.Zero || pInstanceID == IntPtr.Zero)
                 {
                     string failtext = "[FAILED]";
                     string varlist = "Spawn List Start: " + (pSpawnStart == IntPtr.Zero ? failtext : pSpawnStart.ToString("X2"));
                     varlist += "\nSpawn List End: " + (pSpawnEnd == IntPtr.Zero ? failtext : pSpawnEnd.ToString("X2"));
                     varlist += "\nMy ID: " + (pMyID == IntPtr.Zero ? failtext : pMyID.ToString("X2"));
-                    varlist += "\nMy Target: " + (pMyTarget == IntPtr.Zero ? failtext : pMyTarget.ToString("X2"));
+                    varlist += "\nMy Target: " + (ppMyTarget == IntPtr.Zero ? failtext : (pMyTarget == IntPtr.Zero ? "(not in game yet)" : pMyTarget.ToString("X2")));
                     varlist += "\nZone ID: " + (pZoneID == IntPtr.Zero ? failtext : pZoneID.ToString("X2"));
                     varlist += "\nZone Names (short): " + (pZoneShortNames == IntPtr.Zero ? failtext : pZoneShortNames.ToString("X2"));
                     varlist += "\nInstance ID: " + (pInstanceID == IntPtr.Zero ? failtext : pInstanceID.ToString("X2"));
@@ -433,8 +435,14 @@ namespace mappy
                 //fill in the player and target
                 UInt32 myID = reader.ReadStruct<UInt32>(pMyID);
                 engine.Game.setPlayer(myID, true);
-                UInt32 myTarget = reader.ReadStruct<UInt32>(pMyTarget);
-                engine.Game.setTarget(myTarget, true);
+                //the target table pointer is null until a character is fully in game, so resolve it lazily
+                if (pMyTarget == IntPtr.Zero && ppMyTargetSig != IntPtr.Zero)
+                    pMyTarget = (IntPtr)reader.ReadStruct<Int32>(ppMyTargetSig);
+                if (pMyTarget != IntPtr.Zero)
+                {
+                    UInt32 myTarget = reader.ReadStruct<UInt32>(pMyTarget);
+                    engine.Game.setTarget(myTarget, true);
+                }
 
                 //force each spawn to self update
                 engine.Game.Update();

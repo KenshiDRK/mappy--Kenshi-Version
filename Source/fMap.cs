@@ -134,17 +134,36 @@ namespace mappy {
             }
          }
 
+         MapTimer.Tick += new EventHandler(MapTimer_Tick);
          try {
             //initialize the game instance with the map engine
             m_game = controller.CreateInstance(process, this);
 
             if (m_game.Valid)
             {
-               MapTimer.Tick += new EventHandler(MapTimer_Tick);
                MapTimer.Enabled = true;
                //MapInstance.Tick += new EventHandler(MapInstance_Tick);
                //MapInstance.Enabled = true;
             }
+         } catch (InstanceException fex) {
+            MessageBox.Show(fex.Message, "Unable to Initialize", MessageBoxButtons.OK, MessageBoxIcon.Error);
+         }
+      }
+
+      /// <summary>Binds this window to a different game process. Works even if the previous attempt failed to initialize.</summary>
+      public void SwitchProcess(Process process, Config config) {
+         MapTimer.Enabled = false;
+         Config = config;
+         try {
+            if (m_game == null) {
+               m_game = m_controller.CreateInstance(process, this);
+            } else {
+               //clear first so the same process can be retried after a failed initialization
+               m_game.Process = null;
+               m_game.Process = process;
+            }
+            if (m_game != null && m_game.Valid)
+               MapTimer.Enabled = true;
          } catch (InstanceException fex) {
             MessageBox.Show(fex.Message, "Unable to Initialize", MessageBoxButtons.OK, MessageBoxIcon.Error);
          }
@@ -160,8 +179,12 @@ namespace mappy {
             IMapEditor neweditor = value;
             if (neweditor == null && m_controller.Editors != null)
                neweditor = m_controller.Editors.Default;
-            if (neweditor == null || neweditor.Engaged) //ignore the new editor if it is already engaged
+            if (neweditor == null)
                return;
+            //an editor left engaged by a map window that failed or was closed would leave this window
+            // without an editor (and crash on the first resize), so reclaim it instead of ignoring it
+            if (neweditor.Engaged && neweditor != currentEditor)
+               neweditor.OnDisengage();
 
             //only disengage/engage if the editor is actually changing
             if (currentEditor != neweditor) {
@@ -395,43 +418,43 @@ namespace mappy {
       //====================================================================================================
       protected override void OnMouseDown(MouseEventArgs e) {
          //base.OnMouseDown(e);
-         currentEditor.OnMouseDown(e);
+         if (currentEditor != null) currentEditor.OnMouseDown(e);
       }
       protected override void OnMouseMove(MouseEventArgs e) {
          //base.OnMouseMove(e);
-         currentEditor.OnMouseMove(e);
+         if (currentEditor != null) currentEditor.OnMouseMove(e);
       }
       protected override void OnMouseUp(MouseEventArgs e) {
          //base.OnMouseUp(e);
-         currentEditor.OnMouseUp(e);
+         if (currentEditor != null) currentEditor.OnMouseUp(e);
       }
       protected override void OnMouseEnter(EventArgs e) {
          //base.OnMouseEnter(e);
-         currentEditor.OnMouseEnter(e);
+         if (currentEditor != null) currentEditor.OnMouseEnter(e);
       }
       protected override void OnMouseLeave(EventArgs e) {
          //base.OnMouseLeave(e);
-         currentEditor.OnMouseLeave(e);
+         if (currentEditor != null) currentEditor.OnMouseLeave(e);
       }
       protected override void OnMouseWheel(MouseEventArgs e) {
          //base.OnMouseWheel(e);
-         currentEditor.OnMouseWheel(e);
+         if (currentEditor != null) currentEditor.OnMouseWheel(e);
       }
       protected override void OnKeyDown(KeyEventArgs e) {
          //base.OnKeyDown(e);
-         currentEditor.OnKeyDown(e);
+         if (currentEditor != null) currentEditor.OnKeyDown(e);
       }
       protected override void OnKeyPress(KeyPressEventArgs e) {
          //base.OnKeyPress(e);
-         currentEditor.OnKeyPress(e);
+         if (currentEditor != null) currentEditor.OnKeyPress(e);
       }
       protected override void OnKeyUp(KeyEventArgs e) {
          //base.OnKeyUp(e);
-         currentEditor.OnKeyUp(e);
+         if (currentEditor != null) currentEditor.OnKeyUp(e);
       }
       protected override void OnMove(EventArgs e) {
          base.OnMove(e);
-         currentEditor.OnMove(e);
+         if (currentEditor != null) currentEditor.OnMove(e);
 
          //Capture the current location so that it may be restored next time the app runs.
          // This behavior cannot be redefined by an editor.
@@ -440,7 +463,7 @@ namespace mappy {
       }
       protected override void OnResize(EventArgs e) {
          base.OnResize(e);
-         currentEditor.OnResize(e);
+         if (currentEditor != null) currentEditor.OnResize(e);
 
          //The engine must be notified whenever the drawing surface changes to handle buffer allocations
          // This behavior cannot be redefined by an editor.
@@ -451,9 +474,9 @@ namespace mappy {
       //Cannot use override in this case since we need the propagated graphic object
       private void fMap_Paint(object sender, PaintEventArgs e) {
          //Render the map directly to the window surface.
-         currentEditor.OnBeforePaint(e);
+         if (currentEditor != null) currentEditor.OnBeforePaint(e);
          MapEngine.Render(e.Graphics);
-         currentEditor.OnAfterPaint(e);
+         if (currentEditor != null) currentEditor.OnAfterPaint(e);
       }
 
         //====================================================================================================
@@ -552,6 +575,8 @@ namespace mappy {
       }
 
       private void MapTimer_Tick(object sender, EventArgs e) {
+         if (m_game == null || !m_game.Valid)
+            return;
          try {
             m_game.Poll();
          } catch(Exception ex) {

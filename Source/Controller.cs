@@ -31,6 +31,9 @@ namespace mappy {
          }
       }
       public Dictionary<int, ProcessItem> m_gamelist;
+      private bool m_suppressSelect = false;
+      private bool m_warnedNoGames = false;
+      private System.Windows.Forms.Timer m_refreshTimer;
 
       //=================================================================================
       // Constructor
@@ -96,6 +99,14 @@ namespace mappy {
          SetIcon(MapRes.MappyIcon);
 
          RefreshInstances(m_gamelist, miInstance, miSaveDefault, miClearDefault);
+
+         //keep the instance list current so clients started after Mappy (or closed) are picked up
+         // automatically and stale entries never linger
+         miInstance.DropDown += new EventHandler(miRefresh_Click);
+         m_refreshTimer = new System.Windows.Forms.Timer();
+         m_refreshTimer.Interval = 3000;
+         m_refreshTimer.Tick += new EventHandler(miRefresh_Click);
+         m_refreshTimer.Enabled = true;
 
          m_hook = new Hook(Hook.HookType.Keyboard | Hook.HookType.Mouse);
          m_hook.AllowCancel = m_config.Get("HotkeysConsume", false);
@@ -220,62 +231,140 @@ namespace mappy {
       //=================================================================================
       // scan the process list and add any new target instances to the list
       public void RefreshInstances(Dictionary<int, ProcessItem> gamelist, ToolStripComboBox instance, ToolStripMenuItem saveDefault, ToolStripMenuItem clearDefault) {
-         foreach (string Instance in Program.ProcessName) {
-            Process[] processlist = Process.GetProcessesByName(Instance);
-         
-            foreach (Process process in processlist) {
-                if (!gamelist.ContainsKey(process.Id)) {
-                    ProcessItem item;
-                    item.process = process;
-                    gamelist.Add(process.Id, item);
-                    instance.Items.Add(item);
-                }
+         //remember what is selected so it survives the rebuild
+         int selectedPid = -1;
+         if (instance.SelectedItem != null)
+            selectedPid = ((ProcessItem)instance.SelectedItem).process.Id;
+
+         //gather the game clients that actually exist right now and have a real window/title.
+         // Processes that have closed, are still starting up, or never got a window are skipped;
+         // they used to show up as blank entries and fail with "My Target: [FAILED]".
+         List<Process> live = new List<Process>();
+         foreach (string name in Program.ProcessName) {
+            foreach (Process process in Process.GetProcessesByName(name)) {
+               if (IsUsableGameProcess(process))
+                  live.Add(process);
             }
          }
 
-         if (gamelist.Count == 0) {
-            ShowBalloonTip(1500, Program.GetLang("bubble_warn_nogames_title"), Program.GetLang("bubble_warn_nogames_text"), ToolTipIcon.Warning);
-            string defInstance = m_config.Get("DefaultInstance", "");
-            saveDefault.Enabled = false;
-            if (defInstance == "")
-               clearDefault.Enabled = false;
-         } else if (instance.SelectedIndex < 0) {
-            saveDefault.Enabled = true;
-            bool found = false;
-            string defInstance = m_config.Get("DefaultInstance", "");
-            if (defInstance == "")
-               clearDefault.Enabled = false;
-            foreach (ProcessItem item in instance.Items) {
-               if (item.ToString() == m_config.Get("DefaultInstance", "")) {
-                  found = true;
-                  instance.SelectedItem = item;
-                  break;
+         //only touch the menu when something changed (a client opened/closed or its title changed)
+         StringBuilder oldKey = new StringBuilder();
+         foreach (ProcessItem item in instance.Items)
+            oldKey.Append(item.process.Id).Append('|').Append(SafeTitle(item.process)).Append(';');
+         StringBuilder newKey = new StringBuilder();
+         foreach (Process process in live)
+            newKey.Append(process.Id).Append('|').Append(SafeTitle(process)).Append(';');
+
+         if (oldKey.ToString() != newKey.ToString()) {
+            m_suppressSelect = true;
+            try {
+               gamelist.Clear();
+               instance.Items.Clear();
+               foreach (Process process in live) {
+                  ProcessItem item;
+                  item.process = process;
+                  gamelist[process.Id] = item;
+                  instance.Items.Add(item);
+                  if (process.Id == selectedPid)
+                     instance.SelectedItem = item;
                }
+            } finally {
+               m_suppressSelect = false;
             }
-            if(!found)
-               instance.SelectedIndex = 0;
          }
-         instance.Enabled = (m_gamelist.Count > 0);
+
+         string defInstance = m_config.Get("DefaultInstance", "");
+         if (gamelist.Count == 0) {
+            if (!m_warnedNoGames) {
+               ShowBalloonTip(1500, Program.GetLang("bubble_warn_nogames_title"), Program.GetLang("bubble_warn_nogames_text"), ToolTipIcon.Warning);
+               m_warnedNoGames = true;
+            }
+            saveDefault.Enabled = false;
+            clearDefault.Enabled = (defInstance != "");
+         } else {
+            m_warnedNoGames = false;
+            saveDefault.Enabled = true;
+            clearDefault.Enabled = (defInstance != "");
+            if (instance.SelectedIndex < 0) {
+               bool found = false;
+               foreach (ProcessItem item in instance.Items) {
+                  if (defInstance != "" && item.ToString() == defInstance) {
+                     found = true;
+                     instance.SelectedItem = item;
+                     break;
+                  }
+               }
+               //with a saved default, wait for that character instead of grabbing whatever is first
+               if (!found && defInstance == "")
+                  instance.SelectedIndex = 0;
+            }
+         }
+         instance.Enabled = (gamelist.Count > 0);
+      }
+
+      private static string SafeTitle(Process process) {
+         try { return process.MainWindowTitle; } catch { return ""; }
+      }
+
+      private static bool IsUsableGameProcess(Process process) {
+         try {
+            process.Refresh(); //drop cached window handle/title so we see the current state
+            try {
+               if (process.HasExited)
+                  return false;
+            } catch { /* access denied when the game runs elevated; the window checks below still work */ }
+            if (process.MainWindowHandle == IntPtr.Zero)
+               return false;
+            if (string.IsNullOrEmpty(process.MainWindowTitle))
+               return false;
+            return true;
+         } catch {
+            return false;
+         }
       }
 
       // starts a new map instance using the given process
       public void LoadProcess(Process process) {
-         if (m_instance != process) {
-            try {
-               Config cProcess = m_config.OpenKey("profiles\\" + process.MainWindowTitle);
+         if (process == null)
+            return;
+         try {
+            Config cProcess = m_config.OpenKey("profiles\\" + process.MainWindowTitle);
 
-               if (m_window == null || m_window.IsDisposed || !m_window.IsHandleCreated) {
-                  m_window = new fMap(this, process, cProcess);
-                  m_window.Show();
-               } else {
-                  m_window.Process = process;
-                  m_window.Config = cProcess;
-               }
-               return;
-            } catch(MemoryReaderException) {
-               ShowBalloonTip(1500, string.Format(Program.GetLang("bubble_error_loadpid_title"), process.MainWindowTitle), string.Format(Program.GetLang("bubble_error_loadpid_text"), process.MainWindowTitle), ToolTipIcon.Error);
+            if (m_window == null || m_window.IsDisposed || !m_window.IsHandleCreated) {
+               m_window = new fMap(this, process, cProcess);
+               m_window.Show();
+            } else if (m_window.Process == null || m_window.Process.Id != process.Id ||
+                       m_window.Instance == null || !m_window.Instance.Valid) {
+               //switch in place; this also recovers a window whose previous load failed
+               m_window.SwitchProcess(process, cProcess);
             }
+            m_instance = process;
+            SyncSelection(process.Id);
+         } catch (MemoryReaderException) {
+            ShowBalloonTip(1500, string.Format(Program.GetLang("bubble_error_loadpid_title"), process.MainWindowTitle), string.Format(Program.GetLang("bubble_error_loadpid_text"), process.MainWindowTitle), ToolTipIcon.Error);
             m_instance = null;
+         }
+      }
+
+      //keep the tray menu and the map window menu pointing at the same client
+      private void SyncSelection(int pid) {
+         m_suppressSelect = true;
+         try {
+            SelectPid(miInstance, pid);
+            if (m_window != null && !m_window.IsDisposed)
+               SelectPid(m_window.miInstance, pid);
+         } finally {
+            m_suppressSelect = false;
+         }
+      }
+
+      private static void SelectPid(ToolStripComboBox box, int pid) {
+         foreach (ProcessItem item in box.Items) {
+            if (item.process.Id == pid) {
+               if (!object.Equals(box.SelectedItem, item))
+                  box.SelectedItem = item;
+               return;
+            }
          }
       }
 
@@ -500,31 +589,35 @@ namespace mappy {
 
       public void miRefresh_Click(object sender, EventArgs e) {
          RefreshInstances(m_gamelist, miInstance, miSaveDefault, miClearDefault);
-         if (m_window != null)
+         if (m_window != null && !m_window.IsDisposed)
             RefreshInstances(m_window.gamelist, m_window.miInstance, m_window.miSaveDefault, m_window.miClearDefault);
       }
 
       public void miInstance_SelectedIndexChanged(object sender, EventArgs e) {
-         ProcessItem item = (ProcessItem)miInstance.SelectedItem;
-         LoadProcess(item.process);
-         if (m_window != null) {
-               ProcessItem _ = (ProcessItem)m_window.miInstance.SelectedItem;
-               LoadProcess(_.process);
-            }
+         if (m_suppressSelect)
+            return;
+         ToolStripComboBox box = sender as ToolStripComboBox;
+         if (box == null)
+            box = miInstance;
+         if (box.SelectedItem == null)
+            return;
+         LoadProcess(((ProcessItem)box.SelectedItem).process);
       }
 
       public void miSaveDefault_Click(object sender, EventArgs e) {
          if (miInstance.SelectedItem != null) {
             m_config["DefaultInstance"] = miInstance.SelectedItem.ToString();
             miClearDefault.Enabled = true;
-            m_window.miClearDefault.Enabled = true;
+            if (m_window != null && !m_window.IsDisposed)
+               m_window.miClearDefault.Enabled = true;
          }
       }
 
       public void miClearDefault_Click(object sender, EventArgs e) {
          m_config["DefaultInstance"] = "";
          miClearDefault.Enabled = false;
-         m_window.miClearDefault.Enabled = false;
+         if (m_window != null && !m_window.IsDisposed)
+            m_window.miClearDefault.Enabled = false;
       }
 
       public void miResetMapWindowPos_Click(object sender, EventArgs e) {
