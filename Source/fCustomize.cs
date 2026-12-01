@@ -442,6 +442,16 @@ namespace mappy {
 
         protected override void OnClosing(CancelEventArgs e)
         {
+            if (m_mapPackBusy)
+            {
+                if (MessageBox.Show(Program.GetLang("msg_mappack_download_busy_text"), Program.GetLang("msg_mappack_download_confirm_title"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+                cancelMapPackDownload();
+            }
+
             if (DialogResult == DialogResult.OK)
             {
                 //Save GLOBAL config
@@ -757,6 +767,110 @@ namespace mappy {
                 {
                     MessageBox.Show(string.Format(Program.GetLang("msg_mappack_badsel_text"), dBrowseFolder.SelectedPath, Program.MapIniFile), Program.GetLang("msg_mappack_badsel_title"), MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 }
+            }
+        }
+
+        // ---- Map pack download ----
+        private MapPackDownloader m_mapPackDownloader;
+
+        private bool m_mapPackBusy
+        {
+            get { return m_mapPackDownloader != null && m_mapPackDownloader.Busy; }
+        }
+
+        private void cmdDownloadMapPack_Click(object sender, EventArgs e)
+        {
+            if (m_mapPackBusy)
+            {
+                cancelMapPackDownload();
+                return;
+            }
+
+            string dest = MapPackDownloader.AskDestination(this, parent.MapPackPath);
+            if (dest == null)
+                return;
+
+            if (m_mapPackDownloader == null)
+            {
+                m_mapPackDownloader = new MapPackDownloader(this);
+                m_mapPackDownloader.Progress += mapPackDownloader_Progress;
+                m_mapPackDownloader.Completed += mapPackDownloader_Completed;
+            }
+            setMapPackBusy(true);
+            m_mapPackDownloader.Start(dest);
+        }
+
+        private void cancelMapPackDownload()
+        {
+            if (m_mapPackDownloader != null)
+                m_mapPackDownloader.Cancel();
+        }
+
+        private void setMapPackBusy(bool busy)
+        {
+            cmdDownloadMapPack.Text = Program.GetLang(busy ? "config_map_mappack_download_cancel" : "config_map_mappack_download");
+            cmdBrowseMapPackImagePath.Enabled = !busy;
+            pbMapPackDownload.Visible = busy;
+            if (busy)
+                pbMapPackDownload.Value = 0;
+        }
+
+        private void setMapPackStatus(string text)
+        {
+            lblMapPackDownloadStatus.Text = text;
+            lblMapPackDownloadStatus.Visible = !string.IsNullOrEmpty(text);
+        }
+
+        private void mapPackDownloader_Progress(string status, int percent)
+        {
+            if (IsDisposed)
+                return;
+            if (percent < 0)
+            {
+                pbMapPackDownload.Style = ProgressBarStyle.Marquee;
+            }
+            else
+            {
+                pbMapPackDownload.Style = ProgressBarStyle.Continuous;
+                pbMapPackDownload.Value = percent;
+            }
+            setMapPackStatus(status);
+        }
+
+        private void mapPackDownloader_Completed(string packPath, Exception error, bool cancelled)
+        {
+            if (IsDisposed)
+                return;
+            setMapPackBusy(false);
+            if (cancelled)
+            {
+                setMapPackStatus(Program.GetLang("config_map_mappack_cancelled"));
+                return;
+            }
+            if (error != null)
+            {
+                setMapPackStatus(Program.GetLang("config_map_mappack_failed"));
+                MessageBox.Show(this, MapPackDownloader.Describe(error), Program.GetLang("msg_mappack_download_error_title"), MessageBoxButtons.OK, error is FileNotFoundException ? MessageBoxIcon.Exclamation : MessageBoxIcon.Error);
+                return;
+            }
+
+            setMapPackStatus(string.Format(Program.GetLang("config_map_mappack_done"), packPath));
+            if (parent.Instance is IFFXIMapImageContainer)
+            {
+                setMapPackPath(packPath);
+            }
+            else
+            {
+                parent.MapPackPath = packPath;
+                displayMapPackPath();
+            }
+
+            //the pack also holds the zone .map data, so point the data path there too
+            //(ask first if that would drop unsaved map edits, same as the browse button)
+            if (!string.Equals(Path.GetFullPath(parent.Engine.Data.FilePath).TrimEnd('\\'), Path.GetFullPath(packPath).TrimEnd('\\'),StringComparison.OrdinalIgnoreCase))
+            {
+                if (!parent.Engine.Data.Dirty || MessageBox.Show(Program.GetLang("msg_config_pathchangeloss_text"), Program.GetLang("msg_config_pathchangeloss_title"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+                    setMapPath(packPath);
             }
         }
 

@@ -97,47 +97,8 @@ namespace mappy {
          miSaveDefault.Click += new EventHandler(m_controller.miSaveDefault_Click);
          miClearDefault.Click += new EventHandler(m_controller.miClearDefault_Click);
 
-         //check the data path and inform the user if invalid
-         bool dns = m_config.Get("DNS_MapPath", false);
-         if(!dns && !Directory.Exists(MapEngine.Data.FilePath)) {
-            int button = MessageBoxEx.Show(string.Format(Program.GetLang("msg_mappath_invalid_text"), MapEngine.Data.FilePath), Program.GetLang("msg_mappath_invalid_title"), new string[] { Program.GetLang("button_browse"), Program.GetLang("button_ignore") }, MessageBoxIcon.Warning, out dns);
-            m_config["DNS_MapPath"] = dns;
-            if(button == 0) {
-               FolderBrowserDialog browse = new FolderBrowserDialog();
-               if(browse.ShowDialog(this) == DialogResult.OK) {
-                  MapEngine.Data.FilePath = browse.SelectedPath;
-                  m_config["MapPath"] = MapEngine.Data.FilePath;
-               }
-            }
-         }
-
-         //check the map pack path and inform the user if invalid
-         dns = m_config.Get("DNS_MapPackPath", false);
-         if(!dns && !File.Exists(MapPackPath + Program.MapIniFile)) {
-            int button = MessageBoxEx.Show(string.Format(Program.GetLang("msg_mappack_invalid_text"), MapPackPath), Program.GetLang("msg_mappack_invalid_title"), new string[] { Program.GetLang("button_download"), Program.GetLang("button_browse"), Program.GetLang("button_ignore") }, MessageBoxIcon.Warning, out dns);
-            m_config["DNS_MapPackPath"] = dns;
-            if(button == 0) {
-               System.Diagnostics.Process.Start(Program.ResGlobal.GetString("config_mappack_url"));
-               MessageBox.Show(Program.GetLang("msg_pack_afterdownload_text"), Program.GetLang("msg_pack_afterdownload_title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-            } else if(button == 1) {
-               while(true) {
-                  FolderBrowserDialog browse = new FolderBrowserDialog();
-                  if(browse.ShowDialog(this) == DialogResult.OK) {
-                     //if the user selected a path that does not contain the map.ini file then reject it and inform the user
-                     if(!File.Exists(browse.SelectedPath + "\\" + Program.MapIniFile)) {
-                        if(MessageBox.Show(string.Format(Program.GetLang("msg_mappack_badsel_text_alt"), browse.SelectedPath, Program.MapIniFile), Program.GetLang("msg_mappack_badsel_title"), MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) == DialogResult.Yes)
-                           continue;
-                        break;
-                     }
-
-                     //lock the new map pack in
-                     MapPackPath = browse.SelectedPath;
-                     m_config["MapPackPath"] = MapPackPath;
-                  }
-                  break;
-               }
-            }
-         }
+         //check the data path and the map pack path, and offer to fix both with a single prompt
+         CheckMapPaths();
 
          MapTimer.Tick += new EventHandler(MapTimer_Tick);
          try {
@@ -276,6 +237,79 @@ namespace mappy {
             base.ClickThrough = value;
             m_config["ClickThrough"] = value;
             m_original_clickthru = value;
+         }
+      }
+
+      /// <summary>
+      /// Startup check: if the data path and/or the map pack can't be found, show one prompt offering to
+      /// download the map pack (in-app, with progress), browse for the maps folder, or ignore.
+      /// </summary>
+      private void CheckMapPaths() {
+         bool dnsData = m_config.Get("DNS_MapPath", false);
+         bool dnsPack = m_config.Get("DNS_MapPackPath", false);
+         bool missingData = !dnsData && !Directory.Exists(MapEngine.Data.FilePath);
+         bool missingPack = !dnsPack && !File.Exists(MapPackPath + Program.MapIniFile);
+         if(!missingData && !missingPack)
+            return;
+
+         string details = "";
+         if(missingData)
+            details += string.Format(Program.GetLang("msg_mapsetup_missing_data"), MapEngine.Data.FilePath) + Environment.NewLine;
+         if(missingPack)
+            details += string.Format(Program.GetLang("msg_mapsetup_missing_pack"), MapPackPath) + Environment.NewLine;
+
+         bool dns;
+         int button = MessageBoxEx.Show(string.Format(Program.GetLang("msg_mapsetup_text"), details), Program.GetLang("msg_mapsetup_title"), new string[] { Program.GetLang("button_download"), Program.GetLang("button_browse"), Program.GetLang("button_ignore") }, MessageBoxIcon.Warning, out dns);
+         if(dns) {
+            if(missingData)
+               m_config["DNS_MapPath"] = true;
+            if(missingPack)
+               m_config["DNS_MapPackPath"] = true;
+         }
+
+         if(button == 0) {
+            //download + extract in-app, then point both paths at the extracted folder
+            string packPath = MapPackDownloader.DownloadWithDialog(this, MapPackPath);
+            if(packPath != null) {
+               MapPackPath = packPath;
+               m_config["MapPackPath"] = MapPackPath;
+               MapEngine.Data.FilePath = packPath;
+               m_config["MapPath"] = MapEngine.Data.FilePath;
+               MessageBox.Show(this, string.Format(Program.GetLang("config_map_mappack_done"), packPath), Program.GetLang("msg_mappack_download_confirm_title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+         } else if(button == 1) {
+            //one folder for both: the maps folder holds the zone data and the map pack (map.ini)
+            while(true) {
+               using(FolderBrowserDialog browse = new FolderBrowserDialog()) {
+                  if(browse.ShowDialog(this) != DialogResult.OK)
+                     break;
+                  string folder = browse.SelectedPath;
+                  if(!folder.EndsWith("\\"))
+                     folder += "\\";
+
+                  if(missingPack && !File.Exists(folder + Program.MapIniFile)) {
+                     //if the user selected a path that does not contain the map.ini file then reject it and inform the user
+                     if(MessageBox.Show(string.Format(Program.GetLang("msg_mappack_badsel_text_alt"), browse.SelectedPath, Program.MapIniFile), Program.GetLang("msg_mappack_badsel_title"), MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) == DialogResult.Yes)
+                        continue;
+                     //keep the folder as data path at least
+                     if(missingData) {
+                        MapEngine.Data.FilePath = folder;
+                        m_config["MapPath"] = MapEngine.Data.FilePath;
+                     }
+                     break;
+                  }
+
+                  if(missingPack) {
+                     MapPackPath = folder;
+                     m_config["MapPackPath"] = MapPackPath;
+                  }
+                  if(missingData) {
+                     MapEngine.Data.FilePath = folder;
+                     m_config["MapPath"] = MapEngine.Data.FilePath;
+                  }
+                  break;
+               }
+            }
          }
       }
 

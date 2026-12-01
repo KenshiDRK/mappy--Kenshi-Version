@@ -741,4 +741,69 @@ Do you really want to overwrite the current ini file?</value>
   <data name="config_general_SIG_INSTANCE_ID" xml:space="preserve">
     <value>Current Instance ID</value>
   </data>
+  <data name="config_map_mappack_download" xml:space="preserve">
+    <value>Download map pack</value>
+  </data>
+  <data name="config_map_mappack_download_cancel" xml:space="preserve">
+    <value>Cancel download</value>
+  </data>
+  <data name="config_map_mappack_connecting" xml:space="preserve">
+    <value>Connecting...</value>
+  </data>
+  <data name="config_map_mappack_downloading" xml:space="preserve">
+    <value>Downloading... {0:0.0} / {1:0.0} MB ({2}%)</value>
+  </data>
+  <data name="config_map_mappack_extracting" xml:space="preserve">
+    <value>Extracting... {0} / {1} files</value>
+  </data>
+  <data name="config_map_mappack_done" xml:space="preserve">
+    <value>Map pack installed in {0}</value>
+  </data>
+  <data name="config_map_mappack_cancelled" xml:space="preserve">
+    <value>Download cancelled.</value>
+  </data>
+  <data name="config_map_mappack_failed" xml:space="preserve">
+    <value>Download failed.</value>
+  </data>
+  <data name="msg_mappack_download_browse" xml:space="preserve">
+    <value>Choose the folder where the map pack will be extracted (a "Maps" folder will be created inside it, unless the folder you choose is already called Maps).</value>
+  </data>
+  <data name="msg_mappack_download_confirm_title" xml:space="preserve">
+    <value>Download map pack</value>
+  </data>
+  <data name="msg_mappack_download_confirm_text" xml:space="preserve">
+    <value>The map pack (more than 1 GB) will be downloaded and extracted to:
+{0}
+
+Existing files with the same name will be overwritten. Continue?</value>
+  </data>
+  <data name="msg_mappack_download_error_title" xml:space="preserve">
+    <value>Map pack download failed</value>
+  </data>
+  <data name="msg_mappack_download_error_text" xml:space="preserve">
+    <value>The map pack could not be downloaded or extracted:
+{0}</value>
+  </data>
+  <data name="msg_mappack_download_notfound_text" xml:space="preserve">
+    <value>The map pack was extracted to {0}, but no {1} file was found there. Please select the map pack folder manually.</value>
+  </data>
+  <data name="msg_mappack_download_busy_text" xml:space="preserve">
+    <value>The map pack is still being downloaded or extracted. Cancel it and close the preferences?</value>
+  </data>
+  <data name="msg_mapsetup_title" xml:space="preserve">
+    <value>Maps not found</value>
+  </data>
+  <data name="msg_mapsetup_text" xml:space="preserve">
+    <value>Mappy could not find its maps:
+
+{0}
+Press "Download" to download and install the map pack (more than 1 GB). Both paths will be set automatically.
+Press "Browse" if you already have the maps folder somewhere else, or "Ignore" to continue without maps.</value>
+  </data>
+  <data name="msg_mapsetup_missing_data" xml:space="preserve">
+    <value>- Data path not found: {0}</value>
+  </data>
+  <data name="msg_mapsetup_missing_pack" xml:space="preserve">
+    <value>- Map pack (map.ini) not found in: {0}</value>
+  </data>
 </root>

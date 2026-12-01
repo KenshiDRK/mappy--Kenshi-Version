@@ -39,6 +39,7 @@ namespace mappy {
          gMapPack.Text = Program.GetLang("config_group_mappack");
          chkShowMapAlternative.Text = Program.GetLang("config_map_alt_show");
          lblMapPackImagePathTitle.Text = Program.GetLang("config_map_mappackpath");
+         cmdDownloadMapPack.Text = Program.GetLang("config_map_mappack_download");
          chkShowMapAlternativeAlways.Text = Program.GetLang("config_map_alt_show_always");
          lblMapAltOpacityTitle.Text = Program.GetLang("config_map_alt_opacity");
          gSpawnInfo.Text = Program.GetLang("config_group_spawninfo");
@@ -162,6 +163,10 @@ namespace mappy {
             this.tbMapImageOpacity = new System.Windows.Forms.TrackBar();
             this.lblMapPackImagePath = new System.Windows.Forms.Label();
             this.cmdBrowseMapPackImagePath = new System.Windows.Forms.Button();
+            this.tlpMapPackDownload = new System.Windows.Forms.TableLayoutPanel();
+            this.cmdDownloadMapPack = new System.Windows.Forms.Button();
+            this.pbMapPackDownload = new System.Windows.Forms.ProgressBar();
+            this.lblMapPackDownloadStatus = new System.Windows.Forms.Label();
             this.gBehavior = new System.Windows.Forms.GroupBox();
             this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
             this.flowLayoutPanel2 = new System.Windows.Forms.FlowLayoutPanel();
@@ -331,6 +336,7 @@ namespace mappy {
             this.gMapPack.SuspendLayout();
             this.tableLayoutPanel3.SuspendLayout();
             this.flowLayoutPanel1.SuspendLayout();
+            this.tlpMapPackDownload.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbMapPackWarning)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.tbMapImageOpacity)).BeginInit();
             this.gBehavior.SuspendLayout();
@@ -602,15 +608,18 @@ namespace mappy {
             this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
             this.tableLayoutPanel3.Controls.Add(this.flowLayoutPanel1, 0, 1);
             this.tableLayoutPanel3.Controls.Add(this.chkShowMapAlternative, 0, 0);
-            this.tableLayoutPanel3.Controls.Add(this.chkShowMapAlternativeAlways, 0, 2);
-            this.tableLayoutPanel3.Controls.Add(this.lblMapAltOpacityTitle, 0, 3);
-            this.tableLayoutPanel3.Controls.Add(this.lblMapImageOpacityPercent, 2, 3);
-            this.tableLayoutPanel3.Controls.Add(this.tbMapImageOpacity, 1, 3);
+            this.tableLayoutPanel3.Controls.Add(this.chkShowMapAlternativeAlways, 0, 3);
+            this.tableLayoutPanel3.Controls.Add(this.lblMapAltOpacityTitle, 0, 4);
+            this.tableLayoutPanel3.Controls.Add(this.lblMapImageOpacityPercent, 2, 4);
+            this.tableLayoutPanel3.Controls.Add(this.tbMapImageOpacity, 1, 4);
             this.tableLayoutPanel3.Controls.Add(this.lblMapPackImagePath, 1, 1);
             this.tableLayoutPanel3.Controls.Add(this.cmdBrowseMapPackImagePath, 2, 1);
+            this.tableLayoutPanel3.Controls.Add(this.tlpMapPackDownload, 0, 2);
+            this.tableLayoutPanel3.SetColumnSpan(this.tlpMapPackDownload, 3);
             this.tableLayoutPanel3.Location = new System.Drawing.Point(3, 17);
             this.tableLayoutPanel3.Name = "tableLayoutPanel3";
-            this.tableLayoutPanel3.RowCount = 4;
+            this.tableLayoutPanel3.RowCount = 5;
+            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle());
@@ -736,6 +745,55 @@ namespace mappy {
             this.cmdBrowseMapPackImagePath.Text = "...";
             this.cmdBrowseMapPackImagePath.UseVisualStyleBackColor = true;
             this.cmdBrowseMapPackImagePath.Click += new System.EventHandler(this.cmdBrowseMapPackImagePath_Click);
+            // 
+            // tlpMapPackDownload
+            // 
+            this.tlpMapPackDownload.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.tlpMapPackDownload.AutoSize = true;
+            this.tlpMapPackDownload.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.tlpMapPackDownload.ColumnCount = 2;
+            this.tlpMapPackDownload.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
+            this.tlpMapPackDownload.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpMapPackDownload.Controls.Add(this.cmdDownloadMapPack, 0, 0);
+            this.tlpMapPackDownload.Controls.Add(this.pbMapPackDownload, 1, 0);
+            this.tlpMapPackDownload.Controls.Add(this.lblMapPackDownloadStatus, 0, 1);
+            this.tlpMapPackDownload.SetColumnSpan(this.lblMapPackDownloadStatus, 2);
+            this.tlpMapPackDownload.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpMapPackDownload.Name = "tlpMapPackDownload";
+            this.tlpMapPackDownload.RowCount = 2;
+            this.tlpMapPackDownload.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.tlpMapPackDownload.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.tlpMapPackDownload.Size = new System.Drawing.Size(335, 25);
+            this.tlpMapPackDownload.TabIndex = 22;
+            // 
+            // cmdDownloadMapPack
+            // 
+            this.cmdDownloadMapPack.AutoSize = true;
+            this.cmdDownloadMapPack.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.cmdDownloadMapPack.Margin = new System.Windows.Forms.Padding(3, 1, 3, 1);
+            this.cmdDownloadMapPack.MinimumSize = new System.Drawing.Size(0, 23);
+            this.cmdDownloadMapPack.Name = "cmdDownloadMapPack";
+            this.cmdDownloadMapPack.TabIndex = 0;
+            this.cmdDownloadMapPack.Text = "{config_map_mappack_download}";
+            this.cmdDownloadMapPack.UseVisualStyleBackColor = true;
+            this.cmdDownloadMapPack.Click += new System.EventHandler(this.cmdDownloadMapPack_Click);
+            // 
+            // pbMapPackDownload
+            // 
+            this.pbMapPackDownload.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.pbMapPackDownload.Name = "pbMapPackDownload";
+            this.pbMapPackDownload.Size = new System.Drawing.Size(150, 16);
+            this.pbMapPackDownload.TabIndex = 1;
+            this.pbMapPackDownload.Visible = false;
+            // 
+            // lblMapPackDownloadStatus
+            // 
+            this.lblMapPackDownloadStatus.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblMapPackDownloadStatus.AutoEllipsis = true;
+            this.lblMapPackDownloadStatus.Name = "lblMapPackDownloadStatus";
+            this.lblMapPackDownloadStatus.Size = new System.Drawing.Size(329, 13);
+            this.lblMapPackDownloadStatus.TabIndex = 2;
+            this.lblMapPackDownloadStatus.Visible = false;
             // 
             // gBehavior
             // 
@@ -2888,6 +2946,8 @@ namespace mappy {
             this.gMapPack.PerformLayout();
             this.tableLayoutPanel3.ResumeLayout(false);
             this.tableLayoutPanel3.PerformLayout();
+            this.tlpMapPackDownload.ResumeLayout(false);
+            this.tlpMapPackDownload.PerformLayout();
             this.flowLayoutPanel1.ResumeLayout(false);
             this.flowLayoutPanel1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbMapPackWarning)).EndInit();
@@ -3044,6 +3104,10 @@ namespace mappy {
       private System.Windows.Forms.Label lblMapPackImagePathTitle;
       private System.Windows.Forms.Label lblMapPackImagePath;
       private System.Windows.Forms.Button cmdBrowseMapPackImagePath;
+      private System.Windows.Forms.TableLayoutPanel tlpMapPackDownload;
+      private System.Windows.Forms.Button cmdDownloadMapPack;
+      private System.Windows.Forms.ProgressBar pbMapPackDownload;
+      private System.Windows.Forms.Label lblMapPackDownloadStatus;
       private System.Windows.Forms.FlowLayoutPanel flowLayoutPanel1;
       private System.Windows.Forms.PictureBox pbMapPackWarning;
       private System.Windows.Forms.FlowLayoutPanel flowLayoutPanel2;

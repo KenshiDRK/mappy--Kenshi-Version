@@ -106,6 +106,8 @@
     <Compile Include="fAboutBox.Designer.cs">
       <DependentUpon>fAboutBox.cs</DependentUpon>
     </Compile>
+    <Compile Include="ZipExtractor.cs" />
+    <Compile Include="MapPackDownloader.cs" />
     <Compile Include="fCustomize.cs">
       <SubType>Form</SubType>
     </Compile>
