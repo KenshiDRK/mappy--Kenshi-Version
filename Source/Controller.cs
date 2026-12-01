@@ -87,7 +87,17 @@ namespace mappy {
          miActiveResizable.CheckedChanged += new EventHandler(miActiveResizable_CheckedChanged);
          miActiveDocked.CheckedChanged += new EventHandler(miActiveDocked_CheckedChanged);
          miActiveDraggable.CheckedChanged += new EventHandler(miActiveDraggable_CheckedChanged);
-         miActiveShowSpawns.CheckedChanged += new EventHandler(miActiveShowSpawns_CheckedChanged);
+         miActiveSpawnsEnabled.CheckedChanged += new EventHandler(miActiveSpawnsEnabled_CheckedChanged);
+         miActiveShowMobs.CheckedChanged += new EventHandler(miActiveShowMobs_CheckedChanged);
+         miActiveShowNPCs.CheckedChanged += new EventHandler(miActiveShowNPCs_CheckedChanged);
+         miActiveShowPCs.CheckedChanged += new EventHandler(miActiveShowPCs_CheckedChanged);
+         miActiveShowParty.CheckedChanged += new EventHandler(miActiveShowParty_CheckedChanged);
+         miActiveShowAlliance.CheckedChanged += new EventHandler(miActiveShowAlliance_CheckedChanged);
+         //keep the spawn filter submenu open while toggling its options so several can be changed in a row
+         TrayMenu.ItemClicked += new ToolStripItemClickedEventHandler(TrayMenu_ItemClicked);
+         TrayMenu.Closing += new ToolStripDropDownClosingEventHandler(SpawnFilterMenu_Closing);
+         miActiveShowSpawns.DropDown.ItemClicked += new ToolStripItemClickedEventHandler(SpawnFilterMenu_ItemClicked);
+         miActiveShowSpawns.DropDown.Closing += new ToolStripDropDownClosingEventHandler(SpawnFilterMenu_Closing);
          miActiveShowHidden.CheckedChanged += new EventHandler(miActiveShowHidden_CheckedChanged);
          miActiveShowLines.CheckedChanged += new EventHandler(miActiveShowLines_CheckedChanged);
          miActiveShowLabels.CheckedChanged += new EventHandler(miActiveShowLabels_CheckedChanged);
@@ -504,7 +514,12 @@ namespace mappy {
             miActiveDocked.Checked = m_window.Docked;
             miActiveDraggable.Checked = m_window.Draggable;
             miActiveResizable.Checked = m_window.Resizable;
-            miActiveShowSpawns.Checked = m_window.Engine.ShowSpawns;
+            miActiveSpawnsEnabled.Checked = m_window.Engine.ShowSpawns;
+            miActiveShowMobs.Checked = m_window.Engine.ShowMobs;
+            miActiveShowNPCs.Checked = m_window.Engine.ShowNPCs;
+            miActiveShowPCs.Checked = m_window.Engine.ShowPCs;
+            miActiveShowParty.Checked = m_window.Engine.ShowParty;
+            miActiveShowAlliance.Checked = m_window.Engine.ShowAlliance;
             miActiveShowHidden.Checked = m_window.Engine.ShowHiddenSpawns;
             miActiveShowLines.Checked = m_window.Engine.ShowLines;
             miActiveShowLabels.Checked = m_window.Engine.ShowLabels;
@@ -516,7 +531,7 @@ namespace mappy {
             miActiveDraggable.Enabled = true;
             miActiveResizable.Enabled = true;
             miActiveShowSpawns.Enabled = true;
-            miActiveShowHidden.Enabled = m_window.Engine.ShowSpawns;
+            UpdateSpawnFilterEnabled();
             miActiveShowLines.Enabled = true;
             miActiveShowLabels.Enabled = true;
             miActiveShowMapImage.Enabled = true;
@@ -560,11 +575,66 @@ namespace mappy {
             m_window.Engine.ShowLabels = miActiveShowLabels.Checked;
       }
 
-      private void miActiveShowSpawns_CheckedChanged(object sender, EventArgs e) {
+      private void miActiveSpawnsEnabled_CheckedChanged(object sender, EventArgs e) {
          if(m_window != null) {
-            m_window.Engine.ShowSpawns = miActiveShowSpawns.Checked;
-            miActiveShowHidden.Enabled = miActiveShowSpawns.Checked;
+            m_window.Engine.ShowSpawns = miActiveSpawnsEnabled.Checked;
+            UpdateSpawnFilterEnabled();
          }
+      }
+
+      private void miActiveShowMobs_CheckedChanged(object sender, EventArgs e) {
+         if(m_window != null)
+            m_window.Engine.ShowMobs = miActiveShowMobs.Checked;
+      }
+
+      private void miActiveShowNPCs_CheckedChanged(object sender, EventArgs e) {
+         if(m_window != null)
+            m_window.Engine.ShowNPCs = miActiveShowNPCs.Checked;
+      }
+
+      private void miActiveShowPCs_CheckedChanged(object sender, EventArgs e) {
+         if(m_window != null)
+            m_window.Engine.ShowPCs = miActiveShowPCs.Checked;
+      }
+
+      private void miActiveShowParty_CheckedChanged(object sender, EventArgs e) {
+         if(m_window != null)
+            m_window.Engine.ShowParty = miActiveShowParty.Checked;
+      }
+
+      private void miActiveShowAlliance_CheckedChanged(object sender, EventArgs e) {
+         if(m_window != null)
+            m_window.Engine.ShowAlliance = miActiveShowAlliance.Checked;
+      }
+
+      //the filters only apply while spawns are enabled
+      private void UpdateSpawnFilterEnabled() {
+         bool enabled = miActiveSpawnsEnabled.Checked;
+         miActiveShowMobs.Enabled = enabled;
+         miActiveShowNPCs.Enabled = enabled;
+         miActiveShowPCs.Enabled = enabled;
+         miActiveShowParty.Enabled = enabled;
+         miActiveShowAlliance.Enabled = enabled;
+         miActiveShowHidden.Enabled = enabled;
+      }
+
+      //true while the last item clicked belongs to the spawn filter submenu
+      private bool m_keepSpawnMenuOpen = false;
+
+      private void SpawnFilterMenu_ItemClicked(object sender, ToolStripItemClickedEventArgs e) {
+         m_keepSpawnMenuOpen = !(e.ClickedItem is ToolStripSeparator);
+      }
+
+      private void TrayMenu_ItemClicked(object sender, ToolStripItemClickedEventArgs e) {
+         //an item of the main tray menu was clicked, so let the menu close normally
+         m_keepSpawnMenuOpen = false;
+      }
+
+      private void SpawnFilterMenu_Closing(object sender, ToolStripDropDownClosingEventArgs e) {
+         if (e.CloseReason == ToolStripDropDownCloseReason.ItemClicked && m_keepSpawnMenuOpen)
+            e.Cancel = true;
+         else
+            m_keepSpawnMenuOpen = false;
       }
 
       private void miActiveShowLines_CheckedChanged(object sender, EventArgs e) {

@@ -348,6 +348,24 @@ Use the following tokens to customize the display:
   <data name="menu_save_map" xml:space="preserve">
     <value>Save Map</value>
   </data>
+  <data name="menu_show_alliance" xml:space="preserve">
+    <value>Show Alliance</value>
+  </data>
+  <data name="menu_show_mobs" xml:space="preserve">
+    <value>Show Mobs</value>
+  </data>
+  <data name="menu_show_npcs" xml:space="preserve">
+    <value>Show NPCs</value>
+  </data>
+  <data name="menu_show_party" xml:space="preserve">
+    <value>Show Party</value>
+  </data>
+  <data name="menu_show_pcs" xml:space="preserve">
+    <value>Show PCs</value>
+  </data>
+  <data name="menu_spawns_enabled" xml:space="preserve">
+    <value>Enable Spawns</value>
+  </data>
   <data name="menu_show_hidden" xml:space="preserve">
     <value>Show Hidden Spawns</value>
   </data>

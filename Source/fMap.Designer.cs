@@ -25,6 +25,12 @@
          //----------------
          miModeMenu.Text = Program.GetLang("menu_mode");
          miShowSpawns.Text = Program.GetLang("menu_show_spawns");
+         miSpawnsEnabled.Text = Program.GetLang("menu_spawns_enabled");
+         miShowMobs.Text = Program.GetLang("menu_show_mobs");
+         miShowNPCs.Text = Program.GetLang("menu_show_npcs");
+         miShowPCs.Text = Program.GetLang("menu_show_pcs");
+         miShowParty.Text = Program.GetLang("menu_show_party");
+         miShowAlliance.Text = Program.GetLang("menu_show_alliance");
          miShowHiddenSpawns.Text = Program.GetLang("menu_show_hidden");
          miShowLines.Text = Program.GetLang("menu_show_lines");
          miShowLabels.Text = Program.GetLang("menu_show_labels");
@@ -70,6 +76,14 @@
             this.ModeMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.miShowSpawns = new System.Windows.Forms.ToolStripMenuItem();
             this.miShowHiddenSpawns = new System.Windows.Forms.ToolStripMenuItem();
+            this.miSpawnsEnabled = new System.Windows.Forms.ToolStripMenuItem();
+            this.miSepSpawnFilter1 = new System.Windows.Forms.ToolStripSeparator();
+            this.miShowMobs = new System.Windows.Forms.ToolStripMenuItem();
+            this.miShowNPCs = new System.Windows.Forms.ToolStripMenuItem();
+            this.miShowPCs = new System.Windows.Forms.ToolStripMenuItem();
+            this.miShowParty = new System.Windows.Forms.ToolStripMenuItem();
+            this.miShowAlliance = new System.Windows.Forms.ToolStripMenuItem();
+            this.miSepSpawnFilter2 = new System.Windows.Forms.ToolStripSeparator();
             this.miShowLines = new System.Windows.Forms.ToolStripMenuItem();
             this.miShowLabels = new System.Windows.Forms.ToolStripMenuItem();
             this.miShowMapImage = new System.Windows.Forms.ToolStripMenuItem();
@@ -157,7 +171,6 @@
             this.miSep5,
             this.miModeMenu,
             this.miShowSpawns,
-            this.miShowHiddenSpawns,
             this.miShowLines,
             this.miShowLabels,
             this.miShowMapImage,
@@ -244,11 +257,77 @@
             // 
             // miShowSpawns
             // 
-            this.miShowSpawns.CheckOnClick = true;
+            this.miShowSpawns.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.miSpawnsEnabled,
+            this.miSepSpawnFilter1,
+            this.miShowMobs,
+            this.miShowNPCs,
+            this.miShowPCs,
+            this.miShowParty,
+            this.miShowAlliance,
+            this.miSepSpawnFilter2,
+            this.miShowHiddenSpawns});
             this.miShowSpawns.Name = "miShowSpawns";
             this.miShowSpawns.Size = new System.Drawing.Size(224, 22);
             this.miShowSpawns.Text = "{menu_show_spawns}";
-            this.miShowSpawns.Click += new System.EventHandler(this.miShowSpawns_Click);
+            // 
+            // miSpawnsEnabled
+            // 
+            this.miSpawnsEnabled.CheckOnClick = true;
+            this.miSpawnsEnabled.Name = "miSpawnsEnabled";
+            this.miSpawnsEnabled.Size = new System.Drawing.Size(224, 22);
+            this.miSpawnsEnabled.Text = "{menu_spawns_enabled}";
+            this.miSpawnsEnabled.Click += new System.EventHandler(this.miSpawnsEnabled_Click);
+            // 
+            // miShowMobs
+            // 
+            this.miShowMobs.CheckOnClick = true;
+            this.miShowMobs.Name = "miShowMobs";
+            this.miShowMobs.Size = new System.Drawing.Size(224, 22);
+            this.miShowMobs.Text = "{menu_show_mobs}";
+            this.miShowMobs.Click += new System.EventHandler(this.miSpawnFilter_Click);
+            // 
+            // miShowNPCs
+            // 
+            this.miShowNPCs.CheckOnClick = true;
+            this.miShowNPCs.Name = "miShowNPCs";
+            this.miShowNPCs.Size = new System.Drawing.Size(224, 22);
+            this.miShowNPCs.Text = "{menu_show_npcs}";
+            this.miShowNPCs.Click += new System.EventHandler(this.miSpawnFilter_Click);
+            // 
+            // miShowPCs
+            // 
+            this.miShowPCs.CheckOnClick = true;
+            this.miShowPCs.Name = "miShowPCs";
+            this.miShowPCs.Size = new System.Drawing.Size(224, 22);
+            this.miShowPCs.Text = "{menu_show_pcs}";
+            this.miShowPCs.Click += new System.EventHandler(this.miSpawnFilter_Click);
+            // 
+            // miShowParty
+            // 
+            this.miShowParty.CheckOnClick = true;
+            this.miShowParty.Name = "miShowParty";
+            this.miShowParty.Size = new System.Drawing.Size(224, 22);
+            this.miShowParty.Text = "{menu_show_party}";
+            this.miShowParty.Click += new System.EventHandler(this.miSpawnFilter_Click);
+            // 
+            // miShowAlliance
+            // 
+            this.miShowAlliance.CheckOnClick = true;
+            this.miShowAlliance.Name = "miShowAlliance";
+            this.miShowAlliance.Size = new System.Drawing.Size(224, 22);
+            this.miShowAlliance.Text = "{menu_show_alliance}";
+            this.miShowAlliance.Click += new System.EventHandler(this.miSpawnFilter_Click);
+            // 
+            // miSepSpawnFilter1
+            // 
+            this.miSepSpawnFilter1.Name = "miSepSpawnFilter1";
+            this.miSepSpawnFilter1.Size = new System.Drawing.Size(221, 6);
+            // 
+            // miSepSpawnFilter2
+            // 
+            this.miSepSpawnFilter2.Name = "miSepSpawnFilter2";
+            this.miSepSpawnFilter2.Size = new System.Drawing.Size(221, 6);
             // 
             // miShowHiddenSpawns
             // 
@@ -508,6 +587,14 @@
       private System.Windows.Forms.ToolStripSeparator miSep4;
       private System.Windows.Forms.ToolStripSeparator miSep5;
       private System.Windows.Forms.ToolStripMenuItem miShowSpawns;
+      private System.Windows.Forms.ToolStripMenuItem miSpawnsEnabled;
+      private System.Windows.Forms.ToolStripSeparator miSepSpawnFilter1;
+      private System.Windows.Forms.ToolStripMenuItem miShowMobs;
+      private System.Windows.Forms.ToolStripMenuItem miShowNPCs;
+      private System.Windows.Forms.ToolStripMenuItem miShowPCs;
+      private System.Windows.Forms.ToolStripMenuItem miShowParty;
+      private System.Windows.Forms.ToolStripMenuItem miShowAlliance;
+      private System.Windows.Forms.ToolStripSeparator miSepSpawnFilter2;
       private System.Windows.Forms.ToolStripMenuItem miShowLines;
       private System.Windows.Forms.ToolStripMenuItem miShowLabels;
       private System.Windows.Forms.ToolStripMenuItem miExit;

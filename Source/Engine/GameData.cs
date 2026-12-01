@@ -172,7 +172,7 @@ namespace MapEngine
 
             foreach (KeyValuePair<uint, GameSpawn> pair in Spawns)
             {
-                if (!pair.Value.Hidden || m_data.Engine.ShowHiddenSpawns)
+                if (m_data.Engine.IsSpawnVisible(pair.Value))
                 {
                     //calculate the distance between where the mouse cursor is and the center of the spawn
                     float distance = CalcDistance(pair.Value, x, y);

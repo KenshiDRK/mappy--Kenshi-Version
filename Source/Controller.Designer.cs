@@ -26,6 +26,12 @@
          miActiveClickthru.Text = Program.GetLang("menu_toggle_clickthrough");
          //----------------
          miActiveShowSpawns.Text = Program.GetLang("menu_show_spawns");
+         miActiveSpawnsEnabled.Text = Program.GetLang("menu_spawns_enabled");
+         miActiveShowMobs.Text = Program.GetLang("menu_show_mobs");
+         miActiveShowNPCs.Text = Program.GetLang("menu_show_npcs");
+         miActiveShowPCs.Text = Program.GetLang("menu_show_pcs");
+         miActiveShowParty.Text = Program.GetLang("menu_show_party");
+         miActiveShowAlliance.Text = Program.GetLang("menu_show_alliance");
          miActiveShowHidden.Text = Program.GetLang("menu_show_hidden");
          miActiveShowLines.Text = Program.GetLang("menu_show_lines");
          miActiveShowLabels.Text = Program.GetLang("menu_show_labels");
@@ -58,6 +64,14 @@
             this.miSep4 = new System.Windows.Forms.ToolStripSeparator();
             this.miActiveShowSpawns = new System.Windows.Forms.ToolStripMenuItem();
             this.miActiveShowHidden = new System.Windows.Forms.ToolStripMenuItem();
+            this.miActiveSpawnsEnabled = new System.Windows.Forms.ToolStripMenuItem();
+            this.miActiveShowMobs = new System.Windows.Forms.ToolStripMenuItem();
+            this.miActiveShowNPCs = new System.Windows.Forms.ToolStripMenuItem();
+            this.miActiveShowPCs = new System.Windows.Forms.ToolStripMenuItem();
+            this.miActiveShowParty = new System.Windows.Forms.ToolStripMenuItem();
+            this.miActiveShowAlliance = new System.Windows.Forms.ToolStripMenuItem();
+            this.miActiveSepSpawnFilter1 = new System.Windows.Forms.ToolStripSeparator();
+            this.miActiveSepSpawnFilter2 = new System.Windows.Forms.ToolStripSeparator();
             this.miActiveShowLines = new System.Windows.Forms.ToolStripMenuItem();
             this.miActiveShowLabels = new System.Windows.Forms.ToolStripMenuItem();
             this.miActiveShowMapImage = new System.Windows.Forms.ToolStripMenuItem();
@@ -93,7 +107,6 @@
             this.miActiveClickthru,
             this.miSep4,
             this.miActiveShowSpawns,
-            this.miActiveShowHidden,
             this.miActiveShowLines,
             this.miActiveShowLabels,
             this.miActiveShowMapImage,
@@ -156,10 +169,71 @@
             // 
             // miActiveShowSpawns
             // 
-            this.miActiveShowSpawns.CheckOnClick = true;
+            this.miActiveShowSpawns.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.miActiveSpawnsEnabled,
+            this.miActiveSepSpawnFilter1,
+            this.miActiveShowMobs,
+            this.miActiveShowNPCs,
+            this.miActiveShowPCs,
+            this.miActiveShowParty,
+            this.miActiveShowAlliance,
+            this.miActiveSepSpawnFilter2,
+            this.miActiveShowHidden});
             this.miActiveShowSpawns.Name = "miActiveShowSpawns";
             this.miActiveShowSpawns.Size = new System.Drawing.Size(213, 22);
             this.miActiveShowSpawns.Text = "Show Spawns";
+            // 
+            // miActiveSpawnsEnabled
+            // 
+            this.miActiveSpawnsEnabled.CheckOnClick = true;
+            this.miActiveSpawnsEnabled.Name = "miActiveSpawnsEnabled";
+            this.miActiveSpawnsEnabled.Size = new System.Drawing.Size(213, 22);
+            this.miActiveSpawnsEnabled.Text = "Enable Spawns";
+            // 
+            // miActiveShowMobs
+            // 
+            this.miActiveShowMobs.CheckOnClick = true;
+            this.miActiveShowMobs.Name = "miActiveShowMobs";
+            this.miActiveShowMobs.Size = new System.Drawing.Size(213, 22);
+            this.miActiveShowMobs.Text = "Show Mobs";
+            // 
+            // miActiveShowNPCs
+            // 
+            this.miActiveShowNPCs.CheckOnClick = true;
+            this.miActiveShowNPCs.Name = "miActiveShowNPCs";
+            this.miActiveShowNPCs.Size = new System.Drawing.Size(213, 22);
+            this.miActiveShowNPCs.Text = "Show NPCs";
+            // 
+            // miActiveShowPCs
+            // 
+            this.miActiveShowPCs.CheckOnClick = true;
+            this.miActiveShowPCs.Name = "miActiveShowPCs";
+            this.miActiveShowPCs.Size = new System.Drawing.Size(213, 22);
+            this.miActiveShowPCs.Text = "Show PCs";
+            // 
+            // miActiveShowParty
+            // 
+            this.miActiveShowParty.CheckOnClick = true;
+            this.miActiveShowParty.Name = "miActiveShowParty";
+            this.miActiveShowParty.Size = new System.Drawing.Size(213, 22);
+            this.miActiveShowParty.Text = "Show Party";
+            // 
+            // miActiveShowAlliance
+            // 
+            this.miActiveShowAlliance.CheckOnClick = true;
+            this.miActiveShowAlliance.Name = "miActiveShowAlliance";
+            this.miActiveShowAlliance.Size = new System.Drawing.Size(213, 22);
+            this.miActiveShowAlliance.Text = "Show Alliance";
+            // 
+            // miActiveSepSpawnFilter1
+            // 
+            this.miActiveSepSpawnFilter1.Name = "miActiveSepSpawnFilter1";
+            this.miActiveSepSpawnFilter1.Size = new System.Drawing.Size(210, 6);
+            // 
+            // miActiveSepSpawnFilter2
+            // 
+            this.miActiveSepSpawnFilter2.Name = "miActiveSepSpawnFilter2";
+            this.miActiveSepSpawnFilter2.Size = new System.Drawing.Size(210, 6);
             // 
             // miActiveShowHidden
             // 
@@ -295,6 +369,14 @@
       private System.Windows.Forms.ToolStripMenuItem miActiveShowHidden;
       private System.Windows.Forms.ToolStripSeparator miSep4;
       private System.Windows.Forms.ToolStripMenuItem miActiveShowSpawns;
+      private System.Windows.Forms.ToolStripMenuItem miActiveSpawnsEnabled;
+      private System.Windows.Forms.ToolStripMenuItem miActiveShowMobs;
+      private System.Windows.Forms.ToolStripMenuItem miActiveShowNPCs;
+      private System.Windows.Forms.ToolStripMenuItem miActiveShowPCs;
+      private System.Windows.Forms.ToolStripMenuItem miActiveShowParty;
+      private System.Windows.Forms.ToolStripMenuItem miActiveShowAlliance;
+      private System.Windows.Forms.ToolStripSeparator miActiveSepSpawnFilter1;
+      private System.Windows.Forms.ToolStripSeparator miActiveSepSpawnFilter2;
       private System.Windows.Forms.ToolStripMenuItem miActiveShowLines;
       private System.Windows.Forms.ToolStripMenuItem miActiveShowLabels;
       private System.Windows.Forms.ToolStripMenuItem miAbout;

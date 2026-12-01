@@ -82,6 +82,11 @@ namespace mappy {
          MapEngine.ClientRectangle = Bounds;
 
          MapMenu.Opening += new CancelEventHandler(MapMenu_Opening);
+         //keep the spawn filter submenu open while toggling its options so several can be changed in a row
+         MapMenu.ItemClicked += new ToolStripItemClickedEventHandler(MapMenu_ItemClicked);
+         MapMenu.Closing += new ToolStripDropDownClosingEventHandler(SpawnFilterMenu_Closing);
+         miShowSpawns.DropDown.ItemClicked += new ToolStripItemClickedEventHandler(SpawnFilterMenu_ItemClicked);
+         miShowSpawns.DropDown.Closing += new ToolStripDropDownClosingEventHandler(SpawnFilterMenu_Closing);
          miOnTop.CheckedChanged += new EventHandler(miOnTop_CheckedChanged);
          miDockedToFFXI.CheckedChanged += new EventHandler(miDockedToFFXI_CheckedChanged);
          miDraggable.CheckedChanged += new EventHandler(miDraggable_CheckedChanged);
@@ -331,6 +336,11 @@ namespace mappy {
             MapEngine.ShowMapAlternativeAlways = m_config.Get("ShowMapAltAlways", true);
             MapEngine.ShowHiddenSpawns = m_config.Get("ShowHiddenSpawns", false);
             MapEngine.ShowSpawns = m_config.Get("ShowSpawns", true);
+            MapEngine.ShowMobs = m_config.Get("ShowMobs", true);
+            MapEngine.ShowNPCs = m_config.Get("ShowNPCs", true);
+            MapEngine.ShowPCs = m_config.Get("ShowPCs", true);
+            MapEngine.ShowParty = m_config.Get("ShowParty", true);
+            MapEngine.ShowAlliance = m_config.Get("ShowAlliance", true);
             MapEngine.ShowLines = m_config.Get("ShowLines", true);
             MapEngine.ShowLabels = m_config.Get("ShowLabels", true);
             MapEngine.AutoRangeSnap = m_config.Get("AutoRangeSnap", true);
@@ -488,6 +498,11 @@ namespace mappy {
          SetActionState(false);
          m_config["ShowSpawns"] = MapEngine.ShowSpawns;
          m_config["ShowHiddenSpawns"] = MapEngine.ShowHiddenSpawns;
+         m_config["ShowMobs"] = MapEngine.ShowMobs;
+         m_config["ShowNPCs"] = MapEngine.ShowNPCs;
+         m_config["ShowPCs"] = MapEngine.ShowPCs;
+         m_config["ShowParty"] = MapEngine.ShowParty;
+         m_config["ShowAlliance"] = MapEngine.ShowAlliance;
          m_config["ShowLines"] = MapEngine.ShowLines;
          m_config["ShowLabels"] = MapEngine.ShowLabels;
          m_config["ShowMapAlt"] = MapEngine.ShowMapAlternative;
@@ -505,9 +520,7 @@ namespace mappy {
          miClickThru.Checked = this.ClickThrough;
          miShowLabels.Checked = MapEngine.ShowLabels;
          miShowLines.Checked = MapEngine.ShowLines;
-         miShowSpawns.Checked = MapEngine.ShowSpawns;
-         miShowHiddenSpawns.Checked = MapEngine.ShowHiddenSpawns;
-         miShowHiddenSpawns.Enabled = miShowSpawns.Checked;
+         UpdateSpawnFilterMenu();
          miShowMapImage.Checked = MapEngine.ShowMapAlternative;
 
          miSaveMap.Enabled = MapEngine.Data.Dirty; //disable the save option if there have been no edits
@@ -561,9 +574,54 @@ namespace mappy {
          MapEngine.ShowHiddenSpawns = miShowHiddenSpawns.Checked;
       }
 
-      private void miShowSpawns_Click(object sender, EventArgs e) {
-         MapEngine.ShowSpawns = miShowSpawns.Checked;
-         miShowHiddenSpawns.Enabled = miShowSpawns.Checked;
+      private void miSpawnsEnabled_Click(object sender, EventArgs e) {
+         MapEngine.ShowSpawns = miSpawnsEnabled.Checked;
+         UpdateSpawnFilterMenu();
+      }
+
+      private void miSpawnFilter_Click(object sender, EventArgs e) {
+         MapEngine.ShowMobs = miShowMobs.Checked;
+         MapEngine.ShowNPCs = miShowNPCs.Checked;
+         MapEngine.ShowPCs = miShowPCs.Checked;
+         MapEngine.ShowParty = miShowParty.Checked;
+         MapEngine.ShowAlliance = miShowAlliance.Checked;
+      }
+
+      //syncs the spawn filter submenu with the engine state
+      private void UpdateSpawnFilterMenu() {
+         bool enabled = MapEngine.ShowSpawns;
+         miSpawnsEnabled.Checked = enabled;
+         miShowMobs.Checked = MapEngine.ShowMobs;
+         miShowNPCs.Checked = MapEngine.ShowNPCs;
+         miShowPCs.Checked = MapEngine.ShowPCs;
+         miShowParty.Checked = MapEngine.ShowParty;
+         miShowAlliance.Checked = MapEngine.ShowAlliance;
+         miShowHiddenSpawns.Checked = MapEngine.ShowHiddenSpawns;
+         miShowMobs.Enabled = enabled;
+         miShowNPCs.Enabled = enabled;
+         miShowPCs.Enabled = enabled;
+         miShowParty.Enabled = enabled;
+         miShowAlliance.Enabled = enabled;
+         miShowHiddenSpawns.Enabled = enabled;
+      }
+
+      //true while the last item clicked belongs to the spawn filter submenu
+      private bool m_keepSpawnMenuOpen = false;
+
+      private void SpawnFilterMenu_ItemClicked(object sender, ToolStripItemClickedEventArgs e) {
+         m_keepSpawnMenuOpen = !(e.ClickedItem is ToolStripSeparator);
+      }
+
+      private void MapMenu_ItemClicked(object sender, ToolStripItemClickedEventArgs e) {
+         //an item of the main menu was clicked, so let the menu close normally
+         m_keepSpawnMenuOpen = false;
+      }
+
+      private void SpawnFilterMenu_Closing(object sender, ToolStripDropDownClosingEventArgs e) {
+         if (e.CloseReason == ToolStripDropDownCloseReason.ItemClicked && m_keepSpawnMenuOpen)
+            e.Cancel = true;
+         else
+            m_keepSpawnMenuOpen = false;
       }
 
       private void miShowLines_Click(object sender, EventArgs e) {

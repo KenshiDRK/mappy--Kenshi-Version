@@ -50,6 +50,11 @@ namespace MapEngine
         private bool m_showLines = true;
         private bool m_showSpawns = true;
         private bool m_showHiddenSpawn = false;
+        private bool m_showMobs = true;
+        private bool m_showNPCs = true;
+        private bool m_showPCs = true;
+        private bool m_showParty = true;
+        private bool m_showAlliance = true;
         private bool m_showLabels = true;
         private bool m_showRadarRange = true;
         private bool m_scaleThickness = false;
@@ -253,6 +258,81 @@ namespace MapEngine
             set
             {
                 m_showHiddenSpawn = value;
+                if (Updated != null)
+                    Updated();
+            }
+        }
+
+        [Category("Map")]
+        [Description("Gets or sets whether to display enemies (mobs). You, your target, the selection and hunt/alert spawns are always displayed.")]
+        [DisplayName("Show Mobs")]
+        [DefaultValue(true)]
+        public bool ShowMobs
+        {
+            get { return m_showMobs; }
+            set
+            {
+                m_showMobs = value;
+                if (Updated != null)
+                    Updated();
+            }
+        }
+
+        [Category("Map")]
+        [Description("Gets or sets whether to display NPCs. You, your target, the selection and hunt/alert spawns are always displayed.")]
+        [DisplayName("Show NPCs")]
+        [DefaultValue(true)]
+        public bool ShowNPCs
+        {
+            get { return m_showNPCs; }
+            set
+            {
+                m_showNPCs = value;
+                if (Updated != null)
+                    Updated();
+            }
+        }
+
+        [Category("Map")]
+        [Description("Gets or sets whether to display players that are not in your party or alliance. You, your target, the selection and hunt/alert spawns are always displayed.")]
+        [DisplayName("Show PCs")]
+        [DefaultValue(true)]
+        public bool ShowPCs
+        {
+            get { return m_showPCs; }
+            set
+            {
+                m_showPCs = value;
+                if (Updated != null)
+                    Updated();
+            }
+        }
+
+        [Category("Map")]
+        [Description("Gets or sets whether to display your party members (including trusts). You, your target, the selection and hunt/alert spawns are always displayed.")]
+        [DisplayName("Show Party")]
+        [DefaultValue(true)]
+        public bool ShowParty
+        {
+            get { return m_showParty; }
+            set
+            {
+                m_showParty = value;
+                if (Updated != null)
+                    Updated();
+            }
+        }
+
+        [Category("Map")]
+        [Description("Gets or sets whether to display your alliance members that are not in your party. You, your target, the selection and hunt/alert spawns are always displayed.")]
+        [DisplayName("Show Alliance")]
+        [DefaultValue(true)]
+        public bool ShowAlliance
+        {
+            get { return m_showAlliance; }
+            set
+            {
+                m_showAlliance = value;
                 if (Updated != null)
                     Updated();
             }
@@ -1429,6 +1509,42 @@ namespace MapEngine
             Zoom = (curbase / snapbase);
         }
 
+        /// <summary>Determines whether a spawn passes the spawn type filters (mobs, NPCs, PCs, party, alliance).</summary>
+        /// <remarks>Party and alliance membership is checked before the spawn type, so members are only controlled by ShowParty/ShowAlliance.</remarks>
+        public bool PassesSpawnFilter(GameSpawn spawn)
+        {
+            if (!m_showSpawns)
+                return false;
+            if (spawn.GroupMember)
+                return m_showParty;
+            if (spawn.RaidMember)
+                return m_showAlliance;
+            switch (spawn.Type)
+            {
+                case SpawnType.Player:
+                    return m_showPCs;
+                case SpawnType.NPC:
+                    return m_showNPCs;
+                case SpawnType.MOB:
+                    return m_showMobs;
+                default:
+                    return true;
+            }
+        }
+
+        /// <summary>Determines whether a spawn should be displayed on the map.</summary>
+        /// <remarks>YOU, the target, the highlighted/selected spawn and any alert or hunt spawn are always displayed, regardless of the spawn filters.</remarks>
+        public bool IsSpawnVisible(GameSpawn spawn)
+        {
+            if (spawn == null)
+                return false;
+            if (spawn.Hidden && !m_showHiddenSpawn)
+                return false;
+            if (spawn == m_game.Player || spawn == m_game.Target || spawn == m_game.Highlighted || spawn == m_game.Selected || spawn.Alert || spawn.Hunt)
+                return true;
+            return PassesSpawnFilter(spawn);
+        }
+
         /// <summary>Find a spawn from CLIENT coordinates with a default search radius</summary>
         public GameSpawn FindSpawn(PointF client)
         {
@@ -1700,7 +1816,7 @@ namespace MapEngine
                 GameSpawn spawn = pair.Value;
                 if (!spawn.Hidden)
                 {
-                    if (m_drawPetLines && spawn.PetIndex > 0 && m_game.Spawns.ContainsIndex(spawn.PetIndex))
+                    if (m_drawPetLines && spawn.PetIndex > 0 && m_game.Spawns.ContainsIndex(spawn.PetIndex) && IsSpawnVisible(spawn) && IsSpawnVisible(m_game.Spawns[spawn.PetIndex]))
                     {
                         //draw the line with an arrowhead to the thing
                         GameSpawn pet = m_game.Spawns[spawn.PetIndex];
@@ -1733,7 +1849,7 @@ namespace MapEngine
                         g.DrawLine(pPetChain, headX - offX, headY - offY, tailX, tailY);
                         DrawArrowHead(g, pPetChain, headX - offX, headY - offY, rads, 10f, 5f);
                     }
-                    if (m_drawPetLines && spawn.TargetIndex > 0 && m_game.Spawns.ContainsIndex(spawn.TargetIndex))
+                    if (m_drawPetLines && spawn.TargetIndex > 0 && m_game.Spawns.ContainsIndex(spawn.TargetIndex) && IsSpawnVisible(spawn) && IsSpawnVisible(m_game.Spawns[spawn.TargetIndex]))
                     {
                         if (spawn != m_game.Player)
                         {
@@ -1768,7 +1884,7 @@ namespace MapEngine
                             DrawArrowHead(g, pPetChain, headX - offX, headY - offY, rads, 10f, 5f);
                         }
                     }
-                    if (m_drawClaimLines && spawn.ClaimID > 0 && m_game.Spawns.ContainsIndex(spawn.ClaimID))
+                    if (m_drawClaimLines && spawn.ClaimID > 0 && m_game.Spawns.ContainsIndex(spawn.ClaimID) && IsSpawnVisible(spawn) && IsSpawnVisible(m_game.Spawns[spawn.ClaimID]))
                     {
                         GameSpawn claimee = m_game.Spawns[spawn.ClaimID];
                         g.DrawLine(pClaimChain,
@@ -1896,7 +2012,7 @@ namespace MapEngine
             bool STHAH = STH || spawn.Alert || spawn.Hunt;
             bool STHP = STH;
 
-            if ((m_showSpawns || STHAH) && (!spawn.Hidden || m_showHiddenSpawn))
+            if (IsSpawnVisible(spawn))
             {
                 //calc the screen coords. result is rounded to help deal with anti-aliasing issues.
                 float x = (float)Math.Round(CalcClientCoordX(spawn.Location.X));
