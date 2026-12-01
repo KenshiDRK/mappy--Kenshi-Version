@@ -1020,6 +1020,14 @@ namespace mappy
                     {
                         base.Icon = MapRes.StatusCracklaw;
                     }
+                    else if (info.MountID == 38)
+                    {
+                        base.Icon = MapRes.StatusAlicorn;
+                    }
+                    else if (info.MountID == 39)
+                    {
+                        base.Icon = MapRes.StatusBubbleCrab;
+                    }
                     else
                     {
                         base.Icon = MapRes.StatusMount;
