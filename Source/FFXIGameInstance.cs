@@ -31,7 +31,11 @@ namespace mappy
         //public static readonly string DEFAULT_SIG_MY_ID = "8B8EA800000051B9"; No Longer Valid
         public static readonly string DEFAULT_SIG_MY_TARGET = "8946188b0d????????85c9";
         //public static readonly string DEFAULT_SIG_MY_TARGET = "3ac3a1????????8a4838"; //target was the only one to break last patch. including this backup just in case it happens again.
-        public static readonly string DEFAULT_SIG_INSTANCE_ID = "240CBF????????B9";
+        //Anchored on the game's own "instance id is 1..999" check:
+        //  mov eax,[pGlobal] / test eax,eax / jz / mov ax,[eax+disp32] / test ax,ax / jbe / cmp ax,3E8
+        //1st ?? group = pGlobal (double pointer to the base), 3rd ?? group = disp32 (field offset, read at runtime; the 2nd is the jz distance)
+        public static readonly string DEFAULT_SIG_INSTANCE_ID = "A1????????85C074??668B80????????6685C076??663DE803";
+        //public static readonly string DEFAULT_SIG_INSTANCE_ID = "240CBF????????B9"; //old: required a hardcoded + 0x3C40A offset
 
         public static string SIG_ZONE_ID = DEFAULT_SIG_ZONE_ID;
         public static string SIG_ZONE_SHORT = DEFAULT_SIG_ZONE_SHORT;
@@ -230,6 +234,8 @@ namespace mappy
 
                 //This ia a double pointer to instance id
                 IntPtr ppInstanceID = reader.FindSignature(SIG_INSTANCE_ID, Program.ModuleName);
+                //The field offset is taken from the game's own instruction (3rd wildcard group), so it follows patches
+                int instanceIDOffset = (int)reader.FindSignature(SIG_INSTANCE_ID, Program.ModuleName, 0, 3);
 
                 pMyTarget = IntPtr.Zero;
                 pZoneShortNames = IntPtr.Zero;
@@ -240,8 +246,9 @@ namespace mappy
                     pMyTarget = (IntPtr)reader.ReadStruct<Int32>(ppMyTarget);
                 if (ppZoneShortNames != IntPtr.Zero)
                     pZoneShortNames = (IntPtr)reader.ReadStruct<Int32>(ppZoneShortNames);
-                if (ppInstanceID != IntPtr.Zero)
-                    pInstanceID = (IntPtr)reader.ReadStruct<Int32>(ppInstanceID) + 0x3C40A;
+                //sanity check the offset read from the game code; a bad value is reported as a failed sig
+                if (ppInstanceID != IntPtr.Zero && instanceIDOffset > 0 && instanceIDOffset < 0x100000)
+                    pInstanceID = (IntPtr)reader.ReadStruct<Int32>(ppInstanceID) + instanceIDOffset;
 
 #if DEBUG
             //Quick grabbag of pointers for memory digging

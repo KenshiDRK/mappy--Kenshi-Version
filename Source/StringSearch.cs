@@ -23,6 +23,15 @@ public static class BinarySearch {
    /// <param name="offset">An offset to add to the found pointer VALUE.</param>
    /// <returns>A pointer at the matching location</returns>
    public static IntPtr FindSignature(byte[] buffer, string signature, int offset) {
+      return FindSignature(buffer, signature, offset, 1);
+   }
+
+   /// <summary>
+   /// Same as FindSignature, but reads the 4 bytes at the Nth run of wildcards (1 = first) instead of the first one.
+   /// Lets a single signature yield several values (e.g. a global pointer and a struct displacement taken from the same instruction).
+   /// Ignored when the signature uses the &lt;&lt; or &gt;&gt; prefix. Returns IntPtr.Zero if the signature has fewer wildcard runs.
+   /// </summary>
+   public static IntPtr FindSignature(byte[] buffer, string signature, int offset, int wildcardGroup) {
       //Since this is a hex string make sure the characters are entered in pairs.
       if(signature.Length == 0 || signature.Length % 2 != 0)
          return IntPtr.Zero;
@@ -51,8 +60,24 @@ public static class BinarySearch {
          }
 
          //Search for the pattern in the buffer. Convert the bytes to an int and return as a pointer
+         bool hasWildcard = (pos < pattern.Length);
+
+         //Locate the start of the requested wildcard run (the first one is already in pos)
+         if (control == 0 && wildcardGroup > 1) {
+            int group = 1;
+            int p = pos;
+            while (group < wildcardGroup && p < pattern.Length) {
+               while (p < pattern.Length && pattern[p] == wildcard) p++; //skip the current run
+               while (p < pattern.Length && pattern[p] != wildcard) p++; //find the next run
+               if (p < pattern.Length) group++;
+            }
+            if (group != wildcardGroup || p + 4 > pattern.Length)
+               return IntPtr.Zero;
+            pos = p;
+         }
+
          int idx = -1;
-         if(pos == pattern.Length) {
+         if(!hasWildcard) {
             idx = Horspool(buffer, pattern); //if not using wildcards then use the faster horspool algorithim
          } else {
             idx = BNDM(buffer, pattern, wildcard);

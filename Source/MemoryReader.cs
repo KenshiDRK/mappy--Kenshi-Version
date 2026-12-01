@@ -523,6 +523,18 @@ public class MemoryReader {
    /// <param name="offset">An offset to add to the pointer VALUE</param>
    /// <returns>The pointer found at the matching location</returns>
    public IntPtr FindSignature(string Signature, string Module, int offset) {
+      return FindSignature(Signature, Module, offset, 1);
+   }
+
+   /// <summary>
+   /// Searches the loaded process for the given byte signature within the specified module, reading the value at the Nth wildcard run.
+   /// </summary>
+   /// <param name="Signature">The hex pattern to search for</param>
+   /// <param name="Module">The module to focus the search within</param>
+   /// <param name="offset">An offset to add to the pointer VALUE</param>
+   /// <param name="wildcardGroup">Which run of ?? to read (1 = first)</param>
+   /// <returns>The value found at the requested wildcard</returns>
+   public IntPtr FindSignature(string Signature, string Module, int offset, int wildcardGroup) {
       if (Signature.Length == 0 || Signature.Length % 2 != 0)
          throw new MemoryReaderException("Invalid signature");
 
@@ -535,7 +547,7 @@ public class MemoryReader {
          //int cnt = ReadMemory((IntPtr)info.modBaseAddr, (int)info.modBaseSize, out buffer);
          int cnt = ReadMemory((IntPtr)info.lpBaseOfDll, (int)info.SizeOfImage, out buffer);
          if (cnt > 0)
-            return BinarySearch.FindSignature(buffer, Signature, offset);
+            return BinarySearch.FindSignature(buffer, Signature, offset, wildcardGroup);
       }
       return IntPtr.Zero;
    }
