@@ -1,3 +1,9 @@
+0.1.60
+*Added a Show spawns submenu (map and tray menus) to filter mobs, NPCs, PCs, party and alliance members
+*More robust instance id signature (the offset is now read from the game code)
+*Map pack can now be downloaded from inside the app (Preferences > Map Pack button and the startup map setup dialog)
+*Added Alicorn and Bubble Crab
+
 0.1.59
 *Updated instance id offset
 *Fixed an issue with resizing when the mappy window was not on the primary monitor
