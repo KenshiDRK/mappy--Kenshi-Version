@@ -2,7 +2,7 @@
 *Added a Show spawns submenu (map and tray menus) to filter mobs, NPCs, PCs, party and alliance members
 *More robust instance id signature (the offset is now read from the game code)
 *Map pack can now be downloaded from inside the app (Preferences > Map Pack button and the startup map setup dialog)
-*Added Alicorn and Bubble Crab
+*Added Alicorn and Bubble Crab mount icons
 *Fix phantom instances, My Target failure before login, and map window crash on instance switch (chappychaps11 contribution)
 
 0.1.59
